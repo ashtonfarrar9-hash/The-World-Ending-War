@@ -71,7 +71,7 @@ const GLOBAL_BANNED_IDS = [];
 const OFFICIAL_SITES = ['the-world-ending-war.netlify.app','ashtonfarrar9-hash.github.io'];
 // ==================== END OF SETTINGS ====================
 const SCRIPT_TAG=document.currentScript;
-const GAME_VERSION = 42;// one higher with every update, so an old page that is still open knows it has to be reloaded
+const GAME_VERSION = 43;// one higher with every update, so an old page that is still open knows it has to be reloaded
 const BROKER_URL = 'wss://broker.hivemq.com:8884/mqtt', TOPIC = 'ashton-vr-game-9921/';// the free public server, and this game's own corner on it
 const PUBLIC_MAX = 10, PRIVATE_MAX = 20;// real players per room
 // filled in further down; until then the game plays on its own
@@ -4218,7 +4218,7 @@ return Object.assign(N,{END,HP,CN,DG,tick,power,lose,cannon,dragon,light,dark,sh
 // "Roar of the Jungle Dragon" by DM DOKURO. It stands at the very end of the page, in short parts, so nobody waits for it before playing, and only the parts that are needed next are unpacked.
 // Every part overlaps the next one and they change over on the same sample, so there is no seam. It begins with the cutscene and is cut so that its chords fall on what happens there. From the drop on it goes round for as long as somebody is on fire, and everybody hears the same bar at the same moment
 const TUNE=(()=>{
-const HEAD=14.9,LOOP=239.04,FIRST=2,B=[0,7.45,...Array.from({length:25},(_,i)=>(1490+i*996)/100)],M=B.length-1,PRE=.16,LAG=1105/32000,FADE=.02,FILM=.95,PLAY=.5,now=()=>performance.now()/1000;
+const HEAD=14.9,LOOP=239.04,FIRST=2,B=[0,7.45,...Array.from({length:25},(_,i)=>(1490+i*996)/100)],M=B.length-1,PRE=.16,LAG=1105/32000,FADE=.02,FILM=2.375,PLAY=1.25,now=()=>performance.now()/1000;
 const N={from:null,level:0},parts=new Map();let low=null,bus=null,duck=null,run=null,quiet=9,sunk=false,talkT=0,ducked=false;
 // the n-th part that is played: which one it is on the page, and when it starts. place: which one is playing at that time
 const which=n=>n<M?n:FIRST+(n-M)%(M-FIRST),start=n=>n<M?B[n]:B[which(n)]+LOOP*(1+Math.floor((n-M)/(M-FIRST)));
@@ -4234,11 +4234,13 @@ function tick(dt,vr){const s=HOLY.scene,film=!!s&&s.kind==='ruby',T=now(),burns=
 // a new cutscene starts it from the top. Whoever comes in later is told by the one who burns how far it is
 if(film){const f=T-HOLY.age();if(N.from===null||Math.abs(f-N.from)>.4)N.from=f}else if(burns&&N.from===null){let f=null;for(const P of NET.peers?NET.peers.values():[])if(P.ruby&&typeof P.tuned=='number')f=f===null?P.tuned:Math.max(f,P.tuned);N.from=f===null?T-HEAD:f}else if(quiet>3&&N.from!==null&&!burning())N.from=null;
 if(!ac||ac.state!=='running')return;const A=ac.currentTime;
-if(!bus){low=ac.createBiquadFilter();low.type='lowpass';low.frequency.value=2e4;low.Q.value=.3;bus=ac.createGain();bus.gain.value=0;duck=ac.createGain();low.connect(bus).connect(duck).connect(ac.destination)}
+if(!bus){low=ac.createBiquadFilter();low.type='lowpass';low.frequency.value=2e4;low.Q.value=.3;bus=ac.createGain();bus.gain.value=0;duck=ac.createGain();
+// this loud, the peaks would crackle: a limiter holds them. It turns everything up by itself, and the trim takes that back
+const lim=ac.createDynamicsCompressor(),trim=ac.createGain();lim.threshold.value=-1.2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;trim.gain.value=Math.pow(10,-1.2*(1-1/20)*.6/20);low.connect(bus).connect(lim).connect(trim).connect(duck).connect(ac.destination)}
 if(!burns&&quiet>4){halt();if(part(0))part(1);if(parts.size>2)for(const i of[...parts.keys()])if(i>1)parts.delete(i);return}
 // loud in the cutscene, behind the shots while you play, far back while somebody else ascends, and quieter as long as somebody talks to you. Under water it sounds like under water
-const k=burns?film?FILM:s&&!s.kind?.12:PLAY:0;if(k!==N.level){bus.gain.setTargetAtTime(k,A,k>N.level?film?.04:.5:.8);N.level=k}
-if(voices())talkT=.7;else talkT-=dt;if(talkT>0!==ducked){ducked=!ducked;duck.gain.setTargetAtTime(ducked?.4:1,A,ducked?.12:.6)}const u=!film&&!!(sea&&SEAMAP.under);if(u!==sunk){sunk=u;low.frequency.setTargetAtTime(u?520:2e4,A,.08)}
+const k=burns?film?FILM:s&&!s.kind?.3:PLAY:0;if(k!==N.level){bus.gain.setTargetAtTime(k,A,k>N.level?film?.04:.5:.8);N.level=k}
+if(voices())talkT=.7;else talkT-=dt;if(talkT>0!==ducked){ducked=!ducked;duck.gain.setTargetAtTime(ducked?.25:1,A,ducked?.12:.6)}const u=!film&&!!(sea&&SEAMAP.under);if(u!==sunk){sunk=u;low.frequency.setTargetAtTime(u?520:2e4,A,.08)}
 if(N.from===null)return;const at=T-N.from+(Math.min(.25,ac.outputLatency||0)||0);if(burns&&(!run||Math.abs(A-run.t0-at)>.3)){halt();const r=ac.sampleRate,g=ac.createGain();g.connect(low);run={t0:Math.round((A-at)*r)/r,g,n:place(at),on:[]}}if(!run)return;
 const p=A-run.t0;if(start(run.n+1)<p+.1)run.n=place(p+.1);while(start(run.n)<p+3&&lay(run.n))run.n++;part(which(run.n));run.on=run.on.filter(q=>q[1]>A-1);for(const i of[...parts.keys()])if(i>1&&i!==which(run.n)&&!(run.n&&i===which(run.n-1)))parts.delete(i)}
 // another tab or another app: silence at once
