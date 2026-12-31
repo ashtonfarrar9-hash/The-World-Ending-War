@@ -54,16 +54,16 @@ button{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-sel
 <script>
 // ==================== SETTINGS ====================
 // Staff. A player's ID is on the start screen and on the computer in the base. Every device has its own ID, so list each one: ['A65DB3','B3M8QT']. If you get a new ID, add it and keep the old one: a ban only counts while the ID that made it is in here
-const OWNER_IDS = ['A65DB3'];
+const OWNER_IDS = ['A65DB3','TADSX4'];// Netlify, GitHub
 const MODERATOR_IDS = ['GC5S65'];
 // The staff PIN is not in here, because everybody can read this file. Each staff device chooses its own the first time ADMIN BAN is opened. Forgotten? One higher here, and everybody chooses again
 const PIN_ROUND = 1;
 const GLOBAL_BANNED_IDS = [];
-// The real address of the game. A copy on any other address only gets a lobby with pretend players
-const OFFICIAL_SITE = 'the-world-ending-war.netlify.app';
+// The real addresses of the game. A copy on any other address only gets a lobby with pretend players. Everybody has a different ID on each address, because a browser saves it for every address separately
+const OFFICIAL_SITES = ['the-world-ending-war.netlify.app','ashtonfarrar9-hash.github.io'];
 // ==================== END OF SETTINGS ====================
 const SCRIPT_TAG=document.currentScript;
-const GAME_VERSION = 35;// one higher with every update, so an old page that is still open knows it has to be reloaded
+const GAME_VERSION = 37;// one higher with every update, so an old page that is still open knows it has to be reloaded
 const BROKER_URL = 'wss://broker.hivemq.com:8884/mqtt', TOPIC = 'ashton-vr-game-9921/';// the free public server, and this game's own corner on it
 const PUBLIC_MAX = 10, PRIVATE_MAX = 20;// real players per room
 // filled in further down; until then the game plays on its own
@@ -2797,7 +2797,7 @@ const pinAsk=()=>pinSet()?'TYPE YOUR STAFF PIN (6)':pinNew?'TYPE THE SAME PIN AG
 
 // ---- the script as it was loaded, without the settings at the top. Everybody sends its fingerprint along; whoever sends another one is not shown
 const buildOf=async()=>{const t=SCRIPT_TAG?SCRIPT_TAG.textContent:'',a=t.indexOf('// ==================== SETTINGS'),b=t.indexOf('// ==================== END OF SETTINGS');return subtle?hex(await sha(a<0||b<0?t:t.slice(0,a)+t.slice(b)),8):'--------'};
-const SITE_OK=location.hostname===OFFICIAL_SITE||location.hostname.endsWith('--'+OFFICIAL_SITE);// Netlify's own preview addresses of the same site start with something--
+const SITE_OK=OFFICIAL_SITES.some(s=>location.hostname===s||s.endsWith('.netlify.app')&&location.hostname.endsWith('--'+s));// Netlify's own preview addresses of the same site start with something--
 
 // ---- bans. One record per ID: [id, 1 banned or 0 free again, time, staff ID, name, key x, key y, signature]. The newest counts. Everybody keeps a copy and puts the list back if the server loses it
 let bans={},marks={},bansT=0,bansHeard=false,healT=0;try{const b=JSON.parse(load('aw-bans'));if(b&&typeof b=='object')bans=b;const m=JSON.parse(load('aw-marks'));if(m&&typeof m=='object')marks=m}catch(e){}
