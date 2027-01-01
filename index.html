@@ -63,7 +63,7 @@ button{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-sel
 <script>
 // ==================== SETTINGS ====================
 // Staff. A player's ID is on the start screen and on the computer in the base. Every device has its own ID, so list each one: ['A65DB3','B3M8QT']. If you get a new ID, add it and keep the old one: a ban only counts while the ID that made it is in here
-const OWNER_IDS = ['A65DB3','TADSX4'];// Netlify, GitHub
+const OWNER_IDS = ['A65DB3','TADSX4','CGGGUM'];// Netlify, GitHub, one more
 const MODERATOR_IDS = ['GC5S65','3Y6TAB'];// they can kick and ban players, and they have the mod menu without the nuke
 // The staff PIN is not in here, because everybody can read this file. Each staff device chooses its own the first time ADMIN BAN is opened. Forgotten? One higher here, and everybody chooses again
 const PIN_ROUND = 1;
@@ -72,7 +72,7 @@ const GLOBAL_BANNED_IDS = [];
 const OFFICIAL_SITES = ['the-world-ending-war.netlify.app','ashtonfarrar9-hash.github.io'];
 // ==================== END OF SETTINGS ====================
 const SCRIPT_TAG=document.currentScript;
-const GAME_VERSION = 45;// one higher with every update, so an old page that is still open knows it has to be reloaded
+const GAME_VERSION = 46;// one higher with every update, so an old page that is still open knows it has to be reloaded
 const BROKER_URL = 'wss://broker.hivemq.com:8884/mqtt', TOPIC = 'ashton-vr-game-9921/';// the free public server, and this game's own corner on it
 const PUBLIC_MAX = 10, PRIVATE_MAX = 20;// real players per room
 // filled in further down; until then the game plays on its own
